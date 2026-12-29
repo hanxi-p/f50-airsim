@@ -1,6 +1,8 @@
-# F50 AirSIM
+# F50 AirSIM Community
 
 F50 AirSIM 让 iPhone 通过 F50 的 SIM 接听和拨打电话，支持局域网、公网 TLS 直连和自建云端 Relay 三种连接方式。iPhone 使用原 AirSIM 客户端。
+
+本项目是 **F50 AirSIM 社区适配与维护**。原作者、Fork 来源、社区增加的功能、验证范围和维护安排见 [项目定位与维护](PROJECT.md)。当前阶段为社区开发预览，部分历史二进制下载已失效。首次部署先看 [失效链接与备份替代入口](LINKS.md)，确认所需源码、构建输入和固件来源都已准备好，再执行下文。
 
 | 连接方式 | 适用场景 | 已验证范围 |
 |---|---|---|
@@ -43,7 +45,7 @@ Git 归档应保持原始 LF 换行，可用 `git -c core.autocrlf=false archive
 
 ## 3. 暂存与启动
 
-1. 从 [R21 发布页](https://github.com/kai-wu-cortex/airsim-mu300/releases/tag/v0.1.0-r21) 获取 APK、公钥和签名清单。固定公钥 SHA-256 为 `0ce703e76ea4b702194c54b90534d7127874bb38ecda17f7ed6b1add2d2cf1de`。用 `openssl dgst -sha256 -verify airsim-dev.pem -signature SHA256SUMS.sig SHA256SUMS` 验证清单，再核对 APK 哈希。
+1. 原 MU300 R21 发布入口已失效。[社区源码保存版](https://github.com/hanxi-p/airsim-mu300-archive/releases/tag/preserved-r21-sources)提供原完整源码附件、公钥、签名清单和清单签名。原 APK 含独立固件，尚未作为本归档附件重新分发。以下解包步骤适用于已合法持有并通过原清单校验的 APK；新用户须先根据 [链接与备份表](LINKS.md)准备构建及固件材料。固定公钥 SHA-256 为 `0ce703e76ea4b702194c54b90534d7127874bb38ecda17f7ed6b1add2d2cf1de`。用 `openssl dgst -sha256 -verify airsim-dev.pem -signature SHA256SUMS.sig SHA256SUMS` 验证清单，再核对实际文件哈希。
 2. 使用设备上 APK v3 的 `apk --no-network --no-logfile --keys-dir KEYDIR verify PACKAGE` 和 `apk --no-network --no-logfile --keys-dir KEYDIR extract --destination apk-files PACKAGE` 解包到私有暂存目录。KEYDIR 只需放该发布公钥。把 apk-files/usr/lib/airsim/deps/airsim-audio-0.1.0-r16.tar.gz 解到暂存根，保留其中的 bin、modules 和 KERNEL 元数据。核对模块清单。签名 APK 内的 agdsp.bin 哈希应为 `378ceea78dbf013e10625e71efd6fab487d727e371884ae8daf078da2828b937`。固件的再分发许可未确认，本仓库无固件副本。
 3. 确认地址适用于设备后，在设备空闲时运行 `bin/mu300-audio-dsp reserve`。读取 /sys/module/audio_reserve/parameters/ranges 和 missing，范围须为 `0xaf700000,0x300000;0xafa00000,0x600000`，且 missing 为 0。保留失败应立即停止。内存保留需要重启才能释放。
 4. 将暂存根移到 /mnt/mu300-disk/extra/airsim-f50 并设 0700。复制网关分支的 f50-airsim-at.sh，另将 f50-airsim-boot.sh 复制为 boot-lan.sh、f50-airsim-lan.sh 复制为 lan-supervisor.sh，权限 0700。

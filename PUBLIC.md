@@ -54,7 +54,7 @@ wget -q -T 4 --post-data='{}' -O - http://127.0.0.1:7581/pair/start
 
 ## 4. 可选 Relay 与短信边界
 
-按 [AirSIM 自建 Relay 上游说明](https://github.com/kai-wu-cortex/AirSIM/tree/main/push-relay-worker/self-hosted) 固定源码、Node 和 workerd，并核对发布哈希。Relay 8787、维护 8789、APNs 桥 8790 绑定 VPS 回环。TLS 反代只开放 `/healthz` 与客户端 API，保留 WebSocket Upgrade，管理 Dashboard 留在回环。关闭会记录带令牌 URL 的访问日志。为公网注册端点加单独限流，避免影响心跳和媒体。管理令牌由 VPS 独立生成，配置设为 0600，备份 SQLite 及 WAL。APNs 私钥、Team ID 和 Key ID 需匹配实际 iOS 签名。
+按 [AirSIM 自建 Relay 保存副本](https://github.com/hanxi-p/AirSIM/tree/018ef090a372626cb8bdd57b3b4f799c741bb54c/push-relay-worker/self-hosted) 固定源码、Node 和 workerd，并核对发布哈希。该副本保留原作者代码与许可，F50 部署应另外锁定实测提交。Relay 8787、维护 8789、APNs 桥 8790 绑定 VPS 回环。TLS 反代只开放 `/healthz` 与客户端 API，保留 WebSocket Upgrade，管理 Dashboard 留在回环。关闭会记录带令牌 URL 的访问日志。为公网注册端点加单独限流，避免影响心跳和媒体。管理令牌由 VPS 独立生成，配置设为 0600，备份 SQLite 及 WAL。APNs 授权需匹配实际客户端签名；普通用户安装 App Store 正式版无需自行签名，自建推送授权按实际服务核对。
 
 Cloudflare 部署可参考 [Nginx 模板](examples/nginx-relay-cloudflare.conf)。从 [官方地址清单](https://www.cloudflare.com/ips/) 生成模板所需的源站白名单，只对这些代理启用真实客户端 IP 解析。验证 HTTPS 回源、代理端证书及 WebSocket 后再切换客户端。ECS 安全组需单独允许 TCP 443；本机健康而公网返回 522 时，用仅匹配目标端口及本机地址的 SYN 检查区分云安全组与主机防火墙。
 
